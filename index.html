@@ -285,6 +285,10 @@ body.in-lobby #app{visibility:hidden}
 .how li>span{color:var(--gold);padding-top:1px}
 .how .ico{width:20px;height:20px}
 .how b{color:#fff;font-weight:700}
+.how-sub{display:flex;align-items:center;gap:10px;margin:18px 0 0;font:700 11px/1 var(--fu);letter-spacing:.18em;color:var(--gold)}
+.how-sub::after{content:"";flex:1;height:1px;background:rgba(245,184,46,.3)}
+.how.how-mp{margin-top:12px;gap:9px}
+.how.how-mp li{font-size:12.5px}
 #btnHelpClose{width:100%;margin-top:18px;font:700 15px/1 var(--fd);letter-spacing:.1em}
 
 .card-panel{width:min(100%,460px)}
@@ -434,9 +438,34 @@ body.is-mp .mp-cards{display:grid;grid-column:1/-1;grid-row:2;grid-template-colu
 .pc-time{position:absolute;top:4px;right:5px;display:flex;align-items:center;gap:2px;font:700 12px/1 var(--fd);color:var(--gold)}
 .pc-time .ico{width:11px;height:11px}
 .pc-time.low{color:#FF8E91}
-.pc.on{border-color:var(--gold);box-shadow:0 0 0 1px rgba(245,184,46,.35),0 0 14px rgba(245,184,46,.35)}
-.pc.on .pc-name{padding-right:22px}
+.pc.on{border-color:#FFD467;background:linear-gradient(180deg,rgba(245,184,46,.16),rgba(7,11,26,.6));
+  box-shadow:0 0 0 1px rgba(245,184,46,.45),0 0 12px rgba(245,184,46,.35);animation:pcPulse 1.6s ease-in-out infinite}
+@keyframes pcPulse{50%{box-shadow:0 0 0 1px rgba(245,184,46,.85),0 0 22px rgba(245,184,46,.6)}}
+.pc.on .pc-name{padding-right:22px;color:#fff}
+.pc.on .pc-name::before{content:"";flex:none;width:7px;height:9px;background:var(--gold);clip-path:polygon(0 0,100% 50%,0 100%)}   /* canlı sıra işareti */
 .pc.off{opacity:.45}
+.mp-cards.live .pc:not(.on){opacity:.55}
+.mp-cards.live .pc.off:not(.on){opacity:.4}
+.pc.gone .pc-name>span:last-child{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.55)}
+.pc-tag{padding:2px 4px;font:700 8px/1 var(--fu);letter-spacing:.12em;color:#FF8E91;border:1px solid rgba(229,72,77,.5)}
+/* Online durum satırı = Turn Spotlight Bar (kompakt: 26px) */
+body.is-mp .status{height:26px;line-height:24px;margin:0 2px;border:1px solid transparent;border-radius:2px}
+body.is-mp .status.turn-other{color:#C9D3F0;border-color:rgba(110,150,247,.28);
+  background:linear-gradient(90deg,rgba(28,60,140,.10),rgba(28,60,140,.40),rgba(28,60,140,.10));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body.is-mp .status.turn-me{color:#FFE7A3;font-weight:700;letter-spacing:.04em;background:rgba(245,184,46,.18);border-color:rgba(245,184,46,.8);
+  box-shadow:0 0 14px rgba(245,184,46,.3),inset 0 0 12px rgba(245,184,46,.12);text-shadow:0 0 10px rgba(245,184,46,.55)}
+.flash.turn{font-size:calc(var(--ws,200px)*.1);color:#2A1900;text-shadow:none;
+  background:linear-gradient(180deg,#FFE7A3,#F5B82E 60%,#E8A622);box-shadow:0 0 26px rgba(245,184,46,.75)}
+/* Tek aktif oyuncu kaldı paneli + final notu */
+#aloneOv{z-index:36}
+.alone{width:min(100%,380px);padding:20px 18px 16px;text-align:center}
+.alone-ic{display:flex;justify-content:center;margin-bottom:10px;color:var(--gold)}
+.alone-ic .ico{width:34px;height:34px}
+.alone-tx{margin:12px 0 16px;font:500 13.5px/1.5 var(--fu);color:#D6DCEE}
+#btnAloneGo{width:100%} #btnAloneGo .face{min-height:50px}
+#btnAloneLobby{width:100%;margin-top:8px;font:700 14px/1 var(--fd);letter-spacing:.1em}
+.f-note{align-self:stretch;margin-top:8px;font:600 11.5px/1.35 var(--fu);color:var(--tx2);text-align:center}
+@media (prefers-reduced-motion:reduce){ .pc.on{animation:none} }
 .pc-name .lnk{display:flex;flex:none;color:#FF8E91}
 .pc.me .pc-name>span:last-child{color:#fff;text-decoration:underline;text-decoration-color:var(--pc);text-underline-offset:2px}
 .rc-stand{margin-top:8px}
@@ -625,10 +654,16 @@ body.is-mp .mp-cards{display:grid;grid-column:1/-1;grid-row:2;grid-template-colu
     <h2 class="glass-title">NASIL OYNANIR</h2>
     <ol class="how">
       <li><span data-ico="wheel"></span><div><b>Çarkı çevir</b>, sonra bir sessiz harf seç. Harf panoda kaç kez varsa dilim puanı o kadar katlanır.</div></li>
-      <li><span data-ico="vowel"></span><div><b>Sesli harfler</b> (A, E, I, O, U) 250 tur puanıyla alınır. Panoda yoksa puan yine gider ve 1 hak yanar.</div></li>
+      <li><span data-ico="vowel"></span><div><b>Sesli harfler</b> (A, E, I, O, U) tur puanıyla alınır ve her alımda pahalanır: 350 → 550 → 800 → 1.100 → 1.450. Her çevirmede en fazla <b>1 sesli harf</b> alınır (sessiz harf kalmadıysa sınır kalkar). Panoda yoksa puan yine gider ve 1 hak yanar.</div></li>
       <li><span data-ico="solve"></span><div><b>Çöz</b> ile boş kutuları doldur. Doğruysa +300 çözüm bonusu + kapalı her harf için +100 (hiç harf açmadan tekte çözersen ekstra +200); yanlışsa −250 puan ve 1 hak.</div></li>
       <li><span data-ico="lock"></span><div>Her turda <b>5 hak</b> var; PAS, İFLAS ve yanlışlar hak yakar. Kazandığın tur puanı kasaya kilitlenir, 5 tur sonunda skorun belli olur.</div></li>
     </ol>
+    <h3 class="how-sub">ARKADAŞLARLA (ONLINE)</h3>
+    <ul class="how how-mp">
+      <li><span data-ico="clock"></span><div>Her hamle için <b>30 sn</b> var; yanlış harf, PAS, İFLAS, yanlış çözüm ya da süre dolunca sıra sonraki oyuncuya geçer.</div></li>
+      <li><span data-ico="people"></span><div><b>Türkçe ipucu</b>, odadaki herkes 1 tam turunu bitirince açılır.</div></li>
+      <li><span data-ico="lock"></span><div>Turu bitiren oyuncu kasaya <b>en az 500</b> puan kilitler; diğerlerinin tur puanı sıfırlanır.</div></li>
+    </ul>
     <div class="khint">Klavye: A–Z harf · Boşluk çarkı çevirir · Enter onaylar · Backspace siler</div>
     <button class="btn-s" id="btnHelpClose"><span data-ico="close"></span>KAPAT</button>
   </div>
@@ -652,6 +687,17 @@ body.is-mp .mp-cards{display:grid;grid-column:1/-1;grid-row:2;grid-template-colu
     <button class="btn-p bevel" id="btnMpStart"><span class="face bevel"><span data-ico="wheel"></span>OYUNU BAŞLAT</span></button>
     <div class="room-wait" id="rWait"></div>
     <button class="btn-s" id="btnRoomLeave"><span data-ico="exit"></span>ODADAN ÇIK</button>
+  </div>
+</div>
+
+<!-- Online: odada tek aktif oyuncu kalınca -->
+<div class="ov" id="aloneOv" role="dialog" aria-label="Diğer oyuncular ayrıldı">
+  <div class="glass alone">
+    <div class="alone-ic" data-ico="people"></div>
+    <h2 class="glass-title">YALNIZ KALDIN</h2>
+    <p class="alone-tx">Diğer oyuncular odadan ayrıldı. Kalan turları sayaçsız tek başına bitirebilir ya da lobiye dönebilirsin.</p>
+    <button class="btn-p bevel" id="btnAloneGo"><span class="face bevel"><span data-ico="arrow"></span>TEK BAŞINA DEVAM ET</span></button>
+    <button class="btn-s" id="btnAloneLobby"><span data-ico="home"></span>LOBİYE DÖN</button>
   </div>
 </div>
 
@@ -682,6 +728,7 @@ body.is-mp .mp-cards{display:grid;grid-column:1/-1;grid-row:2;grid-template-colu
       <button class="btn-p bevel" id="btnAgain"><span class="face bevel"><span data-ico="replay"></span><span id="againLb">TEKRAR OYNA</span></span></button>
       <button class="btn-s" id="btnToLobby"><span data-ico="home"></span><span id="toLobbyLb">LOBİ</span></button>
     </div>
+    <div class="f-note" id="fNote" hidden>Tekrar başlatmak için en az 2 çevrimiçi oyuncu gerekli</div>
   </div></div>
 </div>
 
@@ -797,11 +844,19 @@ const PAL = {
 };
 const VOWELS = 'AEIOU';
 const KB_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-const ROUNDS = 5, LIVES = 5, VOWEL_COST = 250, SOLVE_BONUS = 300, COMPLETE_BONUS = 150, WRONG_SOLVE_PENALTY = 250;
+// Sesli harf enflasyonu: tur içinde alınan (hit/miss) her sesli harf sonrakini pahalandırır.
+const VOWEL_COSTS = [350, 550, 800, 1100, 1450];
+function vowelCost(used) {          // used: Map (S.used) ya da nesne (online g.used)
+  let n = 0;
+  if (used instanceof Map) used.forEach((v, k) => { if (VOWELS.includes(k)) n++; });
+  else if (used) Object.keys(used).forEach(k => { if (VOWELS.includes(k)) n++; });
+  return VOWEL_COSTS[Math.min(n, VOWEL_COSTS.length - 1)];
+}
+const ROUNDS = 5, LIVES = 5, SOLVE_BONUS = 300, COMPLETE_BONUS = 150, WRONG_SOLVE_PENALTY = 250;
 const HIDDEN_LETTER_BONUS = 100;   // Çöz anında kapalı kalan her harf için
 const ONESHOT_BONUS = 200;         // Hiç harf açılmadan tekte çözüm
 // Online (Arkadaşlarla) mod sabitleri
-const MP_MAX_PLAYERS = 4, MP_TURN_SEC = 25, MP_OFFLINE_SEC = 8, MP_CARD_SEC = 10, MP_MIN_WIN = 500;
+const MP_MAX_PLAYERS = 4, MP_TURN_SEC = 30, MP_OFFLINE_SEC = 8, MP_CARD_SEC = 10, MP_MIN_WIN = 500;
 const MP_ROUND_OPTS = [3, 5];
 const MP_CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const MP_COLORS = ['#F5B82E', '#3D6BE0', '#2FAE4A', '#E5484D'];   // Altın, Elektrik, Zümrüt, Mercan
@@ -1171,7 +1226,9 @@ function hiddenIdx() { const p = cur().phrase, out = []; for (let i = 0; i < p.l
 function hiddenHas(fn) { const p = cur().phrase; for (let i = 0; i < p.length; i++) if (p[i] !== ' ' && !S.open[i] && fn(p[i])) return true; return false; }
 const hasHiddenVowel = () => hiddenHas(ch => VOWELS.includes(ch));
 const hasHiddenCons = () => hiddenHas(ch => !VOWELS.includes(ch));
-const canBuyVowel = () => S.roundScore >= VOWEL_COST && hasHiddenVowel();
+// Çevirmede en fazla 1 sesli harf; panoda sessiz harf kalmadıysa kilit kalkar (oyun tıkanmasın).
+const vowelLocked = () => !!S.vowelBoughtThisSpin && hasHiddenCons();
+const canBuyVowel = () => S.roundScore >= vowelCost(S.used) && hasHiddenVowel() && !vowelLocked();
 const canAct = () => S.screen === 'game' && (S.phase === 'idle' || S.phase === 'pick');
 const canSpin = () => S.screen === 'game' && S.phase === 'idle' && hasHiddenCons();
 const refresh = () => UI.render();
@@ -1191,7 +1248,7 @@ function startGame(level) {
 }
 function startRound() {
   const p = cur().phrase;
-  S.roundScore = 0; S.lives = LIVES; S.used = new Map(); S.wedge = 0; S.solveBuf = []; S.phase = 'idle';
+  S.roundScore = 0; S.lives = LIVES; S.used = new Map(); S.wedge = 0; S.solveBuf = []; S.phase = 'idle'; S.vowelBoughtThisSpin = false;
   S.open = [...p].map(ch => ch === ' ');
   UI.newRound();
   UI.status(idleHint());
@@ -1203,6 +1260,7 @@ function doSpin() {
     return;
   }
   if (S.mp) { MP.spin(); return; }
+  S.vowelBoughtThisSpin = false;
   S.phase = 'spinning'; S.wedge = 0; refresh(); UI.status('Çark dönüyor…');
   const g = S.gid;
   Wheel.spin(sl => { if (g === S.gid) onLand(sl); });
@@ -1252,18 +1310,20 @@ function pickConsonant(L) {
 }
 function buyVowel(L) {
   if (!canAct() || S.used.has(L)) return;
-  if (S.roundScore < VOWEL_COST) { UI.status('Sesli harf için en az 250 tur puanı gerekir.', 'gold'); return; }
+  if (vowelLocked()) { UI.status('Yeni sesli harf için önce çarkı çevir.', 'gold'); UI.nudge(E.btnSpin); return; }
+  const cost = vowelCost(S.used);
+  if (S.roundScore < cost) { UI.status(`Sesli harf için en az ${fmt(cost)} tur puanı gerekir.`, 'gold'); return; }
   if (!hasHiddenVowel()) { UI.status('Panoda açılmamış sesli harf kalmadı.', 'gold'); return; }
   if (S.mp) { MP.letter(L); return; }
   const back = S.phase, pos = positionsOf(L);
-  S.roundScore -= VOWEL_COST;
+  S.roundScore -= cost; S.vowelBoughtThisSpin = true;
   S.used.set(L, pos.length ? 'hit' : 'miss');
   if (pos.length) {
     S.phase = 'reveal'; refresh();
     UI.status(`Sesli harf alındı: ${pos.length} adet ${L}.`, 'ok');
     revealSeq(pos, null, () => afterReveal(back));
   } else {
-    Sound.buzz(); UI.status(`${L} harfi yok. −250 puan, 1 hak gitti.`, 'bad');
+    Sound.buzz(); UI.status(`${L} harfi yok. −${fmt(cost)} puan, 1 hak gitti.`, 'bad');
     loseLife(); refresh();
   }
 }
@@ -1438,6 +1498,7 @@ const E = {
   roomOv: $('#roomOv'), rCode: $('#rCode'), btnCopy: $('#btnCopy'), copyIc: $('#copyIc'), copyLb: $('#copyLb'),
   rCount: $('#rCount'), rSlots: $('#rSlots'), rSetNote: $('#rSetNote'), rLevel: $('#rLevel'), rRounds: $('#rRounds'),
   btnMpStart: $('#btnMpStart'), rWait: $('#rWait'), btnRoomLeave: $('#btnRoomLeave'),
+  fNote: $('#fNote'), aloneOv: $('#aloneOv'), btnAloneGo: $('#btnAloneGo'), btnAloneLobby: $('#btnAloneLobby'),
 };
 let cellMap = {}, keyEls = {}, okKey = null, lamps = [], wheelPx = 0, layoutRaf = 0;
 
@@ -1540,7 +1601,12 @@ const UI = {
     const solving = S.phase === 'solve';
     const act = S.screen === 'game' && (S.phase === 'idle' || S.phase === 'pick');
     const vowelOk = act && canBuyVowel();
+    const vc = vowelCost(S.used);                    // anlık sesli harf fiyatı (350, 550, 800…)
     E.kb.classList.toggle('solving', solving);
+    if (E.kb._vc !== vc) {
+      E.kb._vc = vc;
+      for (const V of VOWELS) { const k = keyEls[V]; if (!k) continue; k.querySelector('.kt').textContent = vc; k.setAttribute('aria-label', `${V}, sesli harf, ${vc} puan`); }
+    }
     for (const L in keyEls) {
       const k = keyEls[L], st = S.used.get(L);
       let on;
@@ -1668,6 +1734,7 @@ const UI = {
     E.againLb.textContent = mp ? 'AYNI ODAYLA TEKRAR OYNA' : 'TEKRAR OYNA';
     E.toLobbyLb.textContent = mp ? 'LOBİYE DÖN' : 'LOBİ';
     E.btnAgain.hidden = false; E.fActions.classList.remove('one');
+    E.btnAgain.classList.remove('dis'); E.btnAgain.removeAttribute('aria-disabled'); E.fNote.hidden = true;
   },
 };
 
@@ -1704,7 +1771,7 @@ function buildKeyboard() {
     if (r === 2) h += `<button class="key ak" data-act="cancel" aria-label="Vazgeç">${ico('close')}<span class="akl">Vazgeç</span></button>`;
     h += [...row].map(L => {
       const v = VOWELS.includes(L);
-      return `<button class="key${v ? ' vowel' : ''}" data-k="${L}" aria-label="${L}${v ? ', sesli harf, 250 puan' : ''}"><span class="kl">${L}</span>${v ? '<span class="kt">250</span>' : ''}</button>`;
+      return `<button class="key${v ? ' vowel' : ''}" data-k="${L}" aria-label="${L}${v ? `, sesli harf, ${VOWEL_COSTS[0]} puan` : ''}"><span class="kl">${L}</span>${v ? `<span class="kt">${VOWEL_COSTS[0]}</span>` : ''}</button>`;
     }).join('');
     if (r === 2) h += `<button class="key ak" data-act="del" aria-label="Sil">${ico('del')}<span class="akl">Sil</span></button><button class="key ak okk" data-act="ok" aria-label="Onayla">${ico('check')}<span class="akl">Onayla</span></button>`;
     return `<div class="krow">${h}</div>`;
@@ -1809,7 +1876,7 @@ const MP = (() => {
   let code = '', ref = null, room = null, txBusy = false, tickId = 0, joining = false;
   let roundKey = '', cardKey = '', finalKey = '', spinId = '', evId = 0, pendingEv = null, lastOpen = '', hintShown = false;
   let animUntil = 0, holdUntil = 0, statusDirty = false, lastBusy = false, exitArm = 0, invite = '', copyT = 0;
-  let sayQ = [];
+  let sayQ = [], aloneAck = '', lastSolveSec = -1, cuePending = false;
 
   const sNow = () => Date.now() + offset;                     // sunucu saatine yakın zaman
   const rid = () => Math.random().toString(36).slice(2, 10);
@@ -1872,15 +1939,19 @@ const MP = (() => {
     for (const k in o) if (o[k] !== undefined) ev[k] = o[k];
     r.game.ev = ev;
   }
+  // Odada fiilen oynayanlar: çevrimiçi ve bilinçli olarak ayrılmamış.
+  const activeIds = r => r.game.order.filter(x => isOn(r, x) && !P(r, x).left);
+  // Yalnızca sıra gerçekten bittiğinde (passTurn / finishRound) çağrılır; doğru harfle devam eden oyuncu sayılmaz.
   function markActed(r, id) {
     const g = r.game; g.acted = g.acted || {}; g.acted[id] = true;
-    if (!g.hintRevealed && g.order.filter(x => isOn(r, x)).every(x => g.acted[x])) g.hintRevealed = true;
+    const act = activeIds(r);
+    if (!g.hintRevealed && act.length && act.every(x => g.acted[x] === true)) g.hintRevealed = true;
   }
   function passTurn(r, type, textFn, hold) {
     const g = r.game, from = g.turn;
     markActed(r, from);
     const nx = nextPid(r, from);
-    g.turn = nx; g.phase = 'idle'; g.wedge = 0; g.deadline = sNow() + TURN_MS + (hold || 0);
+    g.turn = nx; g.phase = 'idle'; g.wedge = 0; g.vowelBoughtThisSpin = false; g.deadline = sNow() + TURN_MS + (hold || 0);
     setEv(r, { type, text: textFn(pname(r, nx)), tone: 'bad', hold: hold || 1800 });
   }
   function roundState(r, idx) {
@@ -1888,7 +1959,7 @@ const MP = (() => {
     let first = g.order[idx % g.order.length];
     if (!isOn(r, first)) first = nextPid(r, first);
     Object.assign(g, { roundIdx: idx, open: [...ph].map(c => (c === ' ' ? '1' : '0')).join(''), used: null, acted: null,
-      hintRevealed: false, wedge: 0, phase: 'idle', turn: first, deadline: sNow() + TURN_MS + 1500, spinAt: 0, cardAt: 0 });
+      hintRevealed: false, wedge: 0, vowelBoughtThisSpin: false, phase: 'idle', turn: first, deadline: sNow() + TURN_MS + 1500, spinAt: 0, cardAt: 0 });
     Object.keys(r.players).forEach(id => { r.players[id].roundScore = 0; });
     r.spin = null;
     setEv(r, { type: 'round', text: `Tur ${idx + 1} başladı · Sıra ${sfx(pname(r, first), 'de')}.`, tone: 'gold', hold: 2000 });
@@ -1923,8 +1994,7 @@ const MP = (() => {
     txn(r => {
       const g = r.game;
       if (r.status !== 'playing' || g.turn !== me || g.phase !== 'idle' || !hiddenWhere(g, ch => !VOWELS.includes(ch))) return false;
-      markActed(r, me);
-      g.phase = 'spinning'; g.wedge = 0; g.deadline = null; g.spinAt = sNow();      // sayaç spin boyunca durur
+      g.phase = 'spinning'; g.wedge = 0; g.vowelBoughtThisSpin = false; g.deadline = null; g.spinAt = sNow();      // sayaç spin boyunca durur
       r.spin = { id: rid(), target: Math.floor(Math.random() * WHEEL.length), offset: Math.round((Math.random() * 2 - 1) * 320) / 1000, by: me };
       setEv(r, { type: 'spin', text: `${pname(r, me)} çarkı çeviriyor…`, hold: 0 });
     });
@@ -1955,10 +2025,11 @@ const MP = (() => {
       if (g.used[L]) return false;
       const nm = p.name, pos = posIn(g, L), n = pos.length;
       if (vowel) {
-        if (!(g.phase === 'idle' || g.phase === 'pick') || (p.roundScore || 0) < VOWEL_COST || !hiddenWhere(g, ch => VOWELS.includes(ch))) return false;
-        markActed(r, me);
-        p.roundScore = (p.roundScore || 0) - VOWEL_COST; g.used[L] = n ? 'hit' : 'miss';
-        if (!n) { passTurn(r, 'vmiss', nx => `${nm} '${L}' aldı: yok! −${VOWEL_COST} · Sıra ${sfx(nx, 'e')} geçti.`); return; }
+        const cost = vowelCost(g.used);                                    // kademeli fiyat (bu alımdan önceki sayıya göre)
+        const locked = g.vowelBoughtThisSpin && hiddenWhere(g, ch => !VOWELS.includes(ch));   // çevirmede en fazla 1 sesli harf
+        if (!(g.phase === 'idle' || g.phase === 'pick') || locked || (p.roundScore || 0) < cost || !hiddenWhere(g, ch => VOWELS.includes(ch))) return false;
+        p.roundScore = (p.roundScore || 0) - cost; g.used[L] = n ? 'hit' : 'miss'; g.vowelBoughtThisSpin = true;
+        if (!n) { passTurn(r, 'vmiss', nx => `${nm} '${L}' aldı: yok! −${fmt(cost)} · Sıra ${sfx(nx, 'e')} geçti.`); return; }
         openPos(g, pos);
         setEv(r, { type: 'vhit', text: `${nm} sesli harf aldı: ${n} adet '${L}'!`, tone: 'ok' });
       } else {
@@ -1978,10 +2049,9 @@ const MP = (() => {
     txn(r => {
       const g = r.game, p = P(r, me);
       if (r.status !== 'playing' || g.turn !== me || !p || !(g.phase === 'idle' || g.phase === 'pick')) return false;
-      markActed(r, me);
       if (guess === phraseOf(g)) { finishRound(r, 'solve'); return; }
       p.roundScore = Math.max(0, (p.roundScore || 0) - WRONG_SOLVE_PENALTY);
-      passTurn(r, 'wrong', () => `${p.name} '${guess}' dedi — Yanlış!`, 2500);
+      passTurn(r, 'wrong', nx => `${p.name} yanlış çözdü (−${WRONG_SOLVE_PENALTY}) · Sıra ${sfx(nx, 'e')} geçti.`, 2500);
     }).then(c => { if (!c) { statusDirty = true; } });
   }
   function timeoutTx(kind) {   // 'timeout' | 'skip' (aktif oyuncu çevrimdışı)
@@ -1990,9 +2060,11 @@ const MP = (() => {
       const g = r.game;
       if (r.status !== 'playing' || g.turn !== turn || g.phase === 'over') return false;
       if (kind === 'timeout' && (!g.deadline || sNow() < g.deadline)) return false;
-      if (kind === 'skip' && isOn(r, turn)) return false;
+      const tp = P(r, turn), gone = !tp || !!tp.left;
+      if (kind === 'skip' && isOn(r, turn) && !gone) return false;
       const nm = pname(r, turn);
-      passTurn(r, kind, nx => (kind === 'skip' ? `${nm} bağlantıda değil · Sıra ${sfx(nx, 'e')} geçti.` : `Süre doldu! Sıra ${sfx(nx, 'e')} geçti.`));
+      passTurn(r, kind, nx => (kind !== 'skip' ? `Süre doldu! Sıra ${sfx(nx, 'e')} geçti.`
+        : gone ? `${nm} odadan ayrıldı · Sıra ${sfx(nx, 'e')} geçti.` : `${nm} bağlantıda değil · Sıra ${sfx(nx, 'e')} geçti.`));
     });
   }
 
@@ -2012,8 +2084,9 @@ const MP = (() => {
       roundState(r, 0);
     });
   }
-  function next() {
-    if (!room || room.status !== 'card' || !amHost()) return;
+  // force: host donduğunda başka bir çevrimiçi oyuncunun failover çağrısı (txn seq korumalı).
+  function next(force) {
+    if (!room || room.status !== 'card' || !(amHost() || force === true)) return;
     txn(r => {
       if (r.status !== 'card' || !r.game) return false;
       const g = r.game;
@@ -2070,7 +2143,7 @@ const MP = (() => {
       if (!mine && Object.keys(r.players).length >= MP_MAX_PLAYERS) { msg(`Oda dolu (${MP_MAX_PLAYERS}/${MP_MAX_PLAYERS}).`, 'bad'); return; }
       const res = await db.ref(`rooms/${c}/players`).transaction(ps => {
         ps = ps || {};
-        if (ps[me]) { ps[me].name = name; ps[me].online = true; return ps; }   // aynı koltuğa geri dönüş
+        if (ps[me]) { ps[me].name = name; ps[me].online = true; ps[me].left = false; return ps; }   // aynı koltuğa geri dönüş
         const ids = Object.keys(ps);
         if (ids.length >= MP_MAX_PLAYERS) return;
         const used = ids.map(id => ps[id].slot);
@@ -2104,14 +2177,14 @@ const MP = (() => {
     if (!db || !code || !connected) return;
     const c = code, pr = db.ref(`rooms/${c}/players/${me}`);
     pr.onDisconnect().update({ online: false, lastSeen: TS() });
-    pr.once('value').then(s => { if (s.exists() && code === c) pr.update({ online: true, lastSeen: TS() }); }).catch(() => {});
+    pr.once('value').then(s => { if (s.exists() && code === c) pr.update({ online: true, left: false, lastSeen: TS() }); }).catch(() => {});
   }
   function detach() {
     if (ref) ref.off();
     ref = null; code = ''; room = null; txBusy = false;
     clearInterval(tickId); tickId = 0;
     store.mpRoom = ''; saveStore();
-    showRoom(false);
+    showRoom(false); showAlone(false);
   }
   function exitToLobby() {
     S.mp = false; document.body.classList.remove('is-mp');
@@ -2135,7 +2208,18 @@ const MP = (() => {
           if (x.host === me) x.host = left[0];
           return x;
         }).then(res => { if (!res || !res.committed) pr.remove().catch(() => {}); }, () => pr.remove().catch(() => {}));
-      } else pr.update({ online: false, lastSeen: TS() }).catch(() => {});
+      } else {
+        // Oyun sürerken bilinçli çıkış: left:true. Sıra bendeyse 8 sn beklemeden hemen devredilir.
+        const mark = () => pr.update({ online: false, left: true, lastSeen: TS() }).catch(() => {});
+        if (r && r.status === 'playing' && r.game && r.game.turn === me) {
+          txn(x => {
+            const p = P(x, me);
+            if (!p || x.status !== 'playing' || !x.game || x.game.turn !== me) return false;
+            p.online = false; p.left = true; p.lastSeen = sNow();
+            passTurn(x, 'left', nx => `${p.name} odadan ayrıldı · Sıra ${sfx(nx, 'e')} geçti.`);
+          }).then(c => { if (!c) mark(); });
+        } else mark();
+      }
     }
     detach(); exitToLobby();
   }
@@ -2162,6 +2246,9 @@ const MP = (() => {
     const g = r.game;
     S.rounds = g.phrases; S.level = g.level || S.level;
     if (r.status === 'final') { showFinal(); return; }
+    // Sıra başkasından bana geçti mi (yeni turun bende başlaması dahil)?
+    const prevTurn = prev && prev.game && prev.status === 'playing' && prev.game.gid === g.gid && prev.game.roundIdx === g.roundIdx ? prev.game.turn : null;
+    const toMe = !!prev && r.status === 'playing' && g.turn === me && prevTurn !== me;
     const key = g.gid + ':' + g.roundIdx;
     if (roundKey !== key) { roundKey = key; enterRound(r); }
     else diff(r);
@@ -2173,10 +2260,12 @@ const MP = (() => {
     }
     if (g.ev && g.ev.id !== evId) {
       evId = g.ev.id;
-      if (Wheel.busy && (g.ev.type === 'land' || g.ev.type === 'pass' || g.ev.type === 'bankrupt')) pendingEv = g.ev;
-      else showEv(g.ev);
+      if (Wheel.busy && (g.ev.type === 'land' || g.ev.type === 'pass' || g.ev.type === 'bankrupt')) pendingEv = { ev: g.ev, cap: toMe };
+      else showEv(g.ev, toMe);
     }
-    if (g.hintRevealed && !hintShown) { hintShown = true; revealHint(true); say('Türkçe ipucu açıldı!', 'gold', 1800); }
+    if (toMe) turnCue(Wheel.busy ? 0 : 450);
+    if (g.hintRevealed && !hintShown) { hintShown = true; revealHint(true); if (g.turn !== me) say('Türkçe ipucu açıldı!', 'gold', 1200); }
+    else hintProgress();
 
     if (r.status === 'card') {
       const ck = g.gid + ':' + g.roundIdx;
@@ -2189,6 +2278,7 @@ const MP = (() => {
     }
     S.wedge = g.wedge || 0;
     S.roundScore = (P(r, me) || {}).roundScore || 0;
+    S.vowelBoughtThisSpin = !!g.vowelBoughtThisSpin;                      // yerel canBuyVowel() için ayna
     syncPhase(); renderCards(); refresh();
     statusDirty = true;
   }
@@ -2215,8 +2305,15 @@ const MP = (() => {
     S.screen = 'game'; UI.overlay(null);
     UI.newRound();
     hintShown = !!g.hintRevealed;
-    if (!hintShown) { E.cHint.textContent = 'İpucu gizli · Herkes 1 kez oynayınca açılır'; E.cHint.classList.add('locked'); }
+    hintProgress();
     sayQ = []; holdUntil = 0;
+  }
+  // Kilitli ipucunda canlı ilerleme: "İpucu gizli · 1/3 oyuncu turunu tamamladı"
+  function hintProgress() {
+    if (!room || !room.game || hintShown) return;
+    const g = room.game, act = activeIds(room), done = act.filter(x => g.acted && g.acted[x]).length;
+    E.cHint.textContent = `İpucu gizli · ${done}/${act.length} oyuncu turunu tamamladı`;
+    E.cHint.classList.add('locked');
   }
   function diff(r) {
     const g = r.game, before = lastOpen || g.open, newly = [];
@@ -2243,15 +2340,17 @@ const MP = (() => {
           if (!c) later(() => { if (room && room.game && room.game.phase === 'spinning' && room.spin && room.spin.id === sp.id) land(sp.id); }, 700);
         });
       }
-      if (pendingEv) { const e = pendingEv; pendingEv = null; showEv(e); }
+      if (pendingEv) { const e = pendingEv; pendingEv = null; showEv(e.ev, e.cap); }
+      if (cuePending) { cuePending = false; turnCue(900); }
       syncPhase(); refresh();
     });
   }
-  function showEv(ev) {
+  // cap: sıra bana geçtiyse önceki oyuncunun (kırmızı) mesajı en fazla ~1.2 sn kalır, sonra altın SENİN SIRAN.
+  function showEv(ev, cap) {
     if (['miss', 'vmiss', 'wrong', 'timeout', 'skip'].includes(ev.type)) Sound.buzz();
     if (ev.type === 'wrong') UI.shakeBoard();
-    if (ev.type === 'wrong' || ev.type === 'timeout') sayQ = [];          // önemli mesaj öne geçer
-    if (ev.text) say(ev.text, ev.tone, ev.hold);
+    if (cap || ev.type === 'wrong' || ev.type === 'timeout') { sayQ = []; if (cap) holdUntil = 0; }   // önemli mesaj öne geçer
+    if (ev.text) say(ev.text, ev.tone, cap ? Math.min(ev.hold, 1200) : ev.hold);
   }
   function revealHint(anim) {
     const r = cur(); if (!r) return;
@@ -2279,46 +2378,107 @@ const MP = (() => {
   function baseStatus() {
     statusDirty = false;
     if (!S.mp || !room || !room.game || room.status !== 'playing' || S.phase === 'solve') return;
-    const g = room.game, nm = pname(room, g.turn);
-    if (g.phase === 'spinning') UI.status(`${nm} çarkı çeviriyor…`);
-    else if (g.turn === me) UI.status(g.phase === 'pick' ? pickHint() : `Sıra sende! ${idleHint()}`, 'gold');
-    else UI.status(g.phase === 'pick' ? `${nm} ${fmt(g.wedge || 0)} puan için sessiz harf seçiyor…` : `Sıra ${sfx(nm, 'de')} · bekleniyor…`);
+    const g = room.game, nm = pname(room, g.turn), tp = P(room, g.turn);
+    // Sıradaki oyuncunun bağlantısı koptuysa canlı geri sayım
+    if (tp && !tp.online && !tp.left && g.turn !== me) {
+      const s = Math.max(0, Math.ceil(((tp.lastSeen || 0) + MP_OFFLINE_SEC * 1000 - sNow()) / 1000));
+      UI.status(`${nm} bağlantısı koptu · ${s} sn içinde dönmezse sıra geçecek`, 'bad'); return;
+    }
+    // Turn Spotlight Bar: sıra bendeyse altın, başkasındaysa gece mavisi cam şerit
+    if (g.turn === me) {
+      const what = g.phase === 'spinning' ? 'ÇARK DÖNÜYOR…'
+        : g.phase === 'pick' ? `${fmt(g.wedge || 0)} PUAN İÇİN HARF SEÇ`
+        : hasHiddenCons() ? 'ÇARKI ÇEVİR' : (canBuyVowel() ? 'SESLİ HARF AL YA DA ÇÖZ' : 'İFADEYİ ÇÖZ');
+      UI.status(`★ SENİN SIRAN — ${what}`, 'turn-me');
+    } else {
+      const what = g.phase === 'spinning' ? 'Çark çeviriyor…' : g.phase === 'pick' ? 'Harf seçiyor…' : 'Düşünüyor…';
+      UI.status(`SIRA: ${nm.toLocaleUpperCase('tr-TR')} · ${what}`, 'turn-other');
+    }
+  }
+  // Sıra bana geçti: zil + çarkın üstünde kısa "SENİN SIRAN!" parıltısı (bir kez).
+  function turnCue(delay) {
+    later(() => {
+      if (!myTurn()) return;
+      if (Wheel.busy) { cuePending = true; return; }
+      Sound.turn(); UI.flash('SENİN SIRAN!', 'turn'); statusDirty = true;
+    }, delay);
   }
 
   // Ana zamanlayıcı: hamle sayacı, zaman aşımı, kopan oyuncu, tur sonu geri sayımı.
+  // Kurtarma kontrolleri yalnızca host'a bağlı değildir: host normal sürede, host donarsa (ör. iPhone arka planda)
+  // herhangi bir çevrimiçi oyuncu biraz daha geç aynı txn'i tetikler; seq koruması çift yazımı önler.
   function tick() {
     const r = room; if (!r || !r.game) return;
-    const g = r.game, t = sNow();
+    const g = r.game, t = sNow(), host = amHost();
     if (Date.now() >= holdUntil) { if (sayQ.length) pump(); else if (statusDirty) baseStatus(); }
+    checkAlone(r);
     if (r.status === 'playing') {
-      updateTimer();
+      updateTimer(); solveTimer();
       const b = busy(); if (b !== lastBusy) { lastBusy = b; syncPhase(); refresh(); }
-      if (txBusy) return;
       const tp = P(r, g.turn), live = g.phase === 'idle' || g.phase === 'pick';
+      const offMs = tp && tp.online && !tp.left ? -1 : t - ((tp && tp.lastSeen) || 0);
+      if (offMs >= 0 && tp && !tp.left) statusDirty = true;               // canlı "bağlantısı koptu" geri sayımı
+      if (txBusy) return;
+      const noTimer = noTimerNow(r);
       if (g.turn === me) {
-        if (live && g.deadline && t >= g.deadline) timeoutTx('timeout');
-      } else if (amHost()) {
-        if ((!tp || !tp.online) && t - ((tp && tp.lastSeen) || 0) > MP_OFFLINE_SEC * 1000) timeoutTx('skip');
-        else if (live && g.deadline && t >= g.deadline + 4000) timeoutTx('timeout');      // aktif oyuncu takıldıysa
-        else if (g.phase === 'spinning' && r.spin && t - (g.spinAt || 0) > SPIN_STUCK_MS) land(r.spin.id);
+        if (live && !noTimer && g.deadline && t >= g.deadline) timeoutTx('timeout');
+        return;
       }
-    } else if (r.status === 'card' && S.screen === 'card') {
-      updateCardBtn();
-      if (amHost() && !txBusy && cardLeft() <= 0) next();
+      if (!tp || tp.left) { if (host || offMs > 4000) timeoutTx('skip'); }                       // bilinçli çıkış
+      else if (offMs >= 0) { if (offMs > (MP_OFFLINE_SEC + (host ? 0 : 4)) * 1000) timeoutTx('skip'); }   // geçici kopma
+      else if (live && !noTimer && g.deadline && t >= g.deadline + (host ? 4000 : 7000)) timeoutTx('timeout');
+      else if (g.phase === 'spinning' && r.spin && t - (g.spinAt || 0) > (host ? SPIN_STUCK_MS : 20000)) land(r.spin.id);
+    } else if (r.status === 'card') {
+      if (S.screen === 'card') updateCardBtn();
+      if (!txBusy && cardRaw() <= (host ? 0 : -3)) next(true);
     }
   }
-  const cardLeft = () => Math.max(0, Math.ceil(((room.game.cardAt || 0) + CARD_DELAY + MP_CARD_SEC * 1000 - sNow()) / 1000));
+  const cardRaw = () => ((room.game.cardAt || 0) + CARD_DELAY + MP_CARD_SEC * 1000 - sNow()) / 1000;
+  const cardLeft = () => Math.max(0, Math.ceil(cardRaw()));
+  // "Tek başına devam" seçildiyse ve odada tek aktif oyuncu varsa hamle sayacı çalışmaz.
+  const noTimerNow = r => !!(r.game && r.game.alone) && activeIds(r).length < 2;
+  // Çöz modunda son 8 saniye #status'ta da görünür.
+  function solveTimer() {
+    if (S.phase !== 'solve' || !myTurn() || noTimerNow(room)) return;
+    const d = room.game.deadline; if (!d) return;
+    const s = Math.max(0, Math.ceil((d - sNow()) / 1000));
+    if (s > 8) { lastSolveSec = -1; return; }
+    if (s !== lastSolveSec) { lastSolveSec = s; UI.status(`Boş kutuları doldur · ${s} sn kaldı!`, 'bad'); }
+  }
+
+  // ---- Tek aktif oyuncu kalınca ----
+  function loneNow(r) {
+    if (!(r.status === 'playing' || r.status === 'card') || !r.game) return false;
+    const t = sNow(), others = r.game.order.filter(x => x !== me);
+    if (!others.length) return false;
+    return others.every(x => { const p = P(r, x); return !p || p.left || (!p.online && t - (p.lastSeen || 0) > MP_OFFLINE_SEC * 1000); });
+  }
+  function checkAlone(r) {
+    const on = loneNow(r) && !r.game.alone && aloneAck !== r.game.gid;
+    if (on !== E.aloneOv.classList.contains('show')) showAlone(on);
+  }
+  function showAlone(on) {
+    E.aloneOv.classList.toggle('show', on); E.aloneOv.setAttribute('aria-hidden', String(!on)); E.aloneOv.inert = !on;
+  }
+  function continueAlone() {
+    if (!room || !room.game) return;
+    aloneAck = room.game.gid; showAlone(false);
+    txn(x => { if (!x.game || !(x.status === 'playing' || x.status === 'card')) return false; x.game.alone = true; });
+    statusDirty = true;
+  }
 
   // ---- Arayüz ----
   function renderCards() {
     const r = room, g = r && r.game; if (!g) return;
     const hid = hostId(r);
     E.mpCards.style.setProperty('--n', g.order.length);
+    E.mpCards.classList.toggle('live', r.status === 'playing');
     E.mpCards.innerHTML = g.order.map(id => {
-      const p = P(r, id) || { name: '?', slot: 0 }, on = r.status === 'playing' && g.turn === id;
-      return `<div class="pc${on ? ' on' : ''}${p.online ? '' : ' off'}${id === me ? ' me' : ''}" style="--pc:${pcol(p)}">
-        <div class="pc-name">${id === hid ? ico('crown') : ''}${p.online ? '' : `<span class="lnk">${ico('link')}</span>`}<span>${esc(p.name)}</span></div>
-        <div class="pc-row"><span class="pc-total">${fmt(p.totalScore || 0)}</span><span class="pc-round">+${fmt(p.roundScore || 0)}</span></div>
+      const p = P(r, id) || { name: '?', slot: 0, left: true }, on = r.status === 'playing' && g.turn === id;
+      const gone = !!p.left, drop = !p.online && !gone;      // ayrıldı / geçici koptu
+      return `<div class="pc${on ? ' on' : ''}${p.online ? '' : ' off'}${gone ? ' gone' : ''}${id === me ? ' me' : ''}" style="--pc:${pcol(p)}">
+        <div class="pc-name">${id === hid ? ico('crown') : ''}${drop ? `<span class="lnk">${ico('link')}</span>` : ''}<span>${esc(p.name)}</span></div>
+        <div class="pc-row"><span class="pc-total">${fmt(p.totalScore || 0)}</span>${gone ? '<span class="pc-tag">AYRILDI</span>' : `<span class="pc-round">+${fmt(p.roundScore || 0)}</span>`}</div>
         ${on ? `<span class="pc-time">${ico('clock')}<b></b></span>` : ''}</div>`;
     }).join('');
     E.mpTag.innerHTML = `ODA <b>${esc(code)}</b>`;
@@ -2327,6 +2487,7 @@ const MP = (() => {
   function updateTimer() {
     const b = E.mpCards.querySelector('.pc.on .pc-time');
     if (!b || !room || !room.game) return;
+    if (noTimerNow(room)) { b.lastChild.textContent = '—'; b.classList.remove('low'); return; }
     const d = room.game.deadline;
     const s = d ? clampN(0, Math.ceil((d - sNow()) / 1000), MP_TURN_SEC) : MP_TURN_SEC;
     b.lastChild.textContent = s; b.classList.toggle('low', s <= 5);
@@ -2363,12 +2524,18 @@ const MP = (() => {
   function showFinal() {
     const r = room, g = r.game;
     const host = amHost();
-    E.btnAgain.hidden = !host; E.fActions.classList.toggle('one', !host);
+    const onN = Object.keys(r.players).filter(id => isOn(r, id) && !r.players[id].left).length, few = onN < 2;
+    const syncAgain = () => {
+      E.btnAgain.hidden = !host; E.fActions.classList.toggle('one', !host);
+      E.btnAgain.classList.toggle('dis', few); E.btnAgain.setAttribute('aria-disabled', String(few));
+      E.fNote.hidden = !(host && few);
+    };
+    syncAgain();
     if (finalKey === g.gid) return;
     finalKey = g.gid;
     S.gid++; Wheel.halt(); S.screen = 'final'; S.phase = 'over'; S.solveBuf = [];
     UI.finalMode(true);
-    E.btnAgain.hidden = !host; E.fActions.classList.toggle('one', !host);
+    syncAgain();
     const ranked = g.order.map(id => ({ id, p: P(r, id) || { name: '?', slot: 0, totalScore: 0 } }))
       .sort((a, b) => (b.p.totalScore || 0) - (a.p.totalScore || 0));
     const place = x => 1 + ranked.filter(y => (y.p.totalScore || 0) > (x.p.totalScore || 0)).length;
@@ -2484,6 +2651,8 @@ const MP = (() => {
     E.rRounds.querySelectorAll('button').forEach(b => tap(b, () => setSetting('rounds', +b.dataset.v)));
     tap(E.btnMpStart, () => { if (!E.btnMpStart.classList.contains('dis')) start(); });
     tap(E.btnRoomLeave, leave);
+    tap(E.btnAloneGo, continueAlone);
+    tap(E.btnAloneLobby, leave);
     // ?room=XXXX davet linki: Arkadaşlarla sekmesi açılır, kod dolar; arkadaş yalnızca adını yazıp katılır.
     let q = '';
     try { q = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); } catch (e) { q = ''; }
@@ -2498,7 +2667,7 @@ const MP = (() => {
 
   return {
     boot, applyTab, spin, letter, solve, next, leave, exitAsk, syncPhase, baseStatus,
-    again() { if (S.mp && amHost()) start(); },
+    again() { if (S.mp && amHost() && !E.btnAgain.classList.contains('dis')) start(); },
     get active() { return !!code; },
     get isHost() { return amHost(); },
   };
@@ -2577,6 +2746,13 @@ const Sound = (() => {
       tone({ type: 'triangle', f: 1046.5, t0: 0.45, a: 0.01, d: 0.9, g: 0.13 });
     },
     key() { if (ready()) burst({ d: 0.018, g: 0.18, f: 1800, q: 1 }); },
+    turn() {                                       // online: sıra sende, iki notalı yumuşak stüdyo zili
+      if (!ready()) return;
+      [[783.99, 0], [1174.66, 0.16]].forEach(([f, t0]) => {
+        tone({ f, t0, a: 0.008, d: 0.8, g: 0.16 });
+        tone({ type: 'triangle', f: f * 2, t0, a: 0.006, d: 0.35, g: 0.035 });
+      });
+    },
   };
 })();
 </script>
